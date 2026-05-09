@@ -1,65 +1,57 @@
-import Image from "next/image";
+import { prisma } from "@/lib/prisma";
+import BlogCard from "@/components/BlogCard";
 
-export default function Home() {
+// SEO optimization: Har ghante content refresh hoga
+export const revalidate = 3600; 
+
+// Blog ki type define karna zaroori hai taake TypeScript error na de
+interface Blog {
+  id: string;
+  title: string;
+  slug: string;
+  excerpt: string;
+  content: string;
+  image: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export default async function HomePage() {
+  // Database se blogs fetch karna
+  const blogs = await prisma.blog.findMany({
+    orderBy: { createdAt: "desc" },
+    take: 10,
+  });
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+    <section className="py-12 md:py-20">
+      <div className="container mx-auto px-4">
+        {/* Hero Section */}
+        <div className="text-center max-w-3xl mx-auto mb-16">
+          <span className="text-blue-600 font-bold tracking-widest uppercase text-sm">Expert SEO Insights</span>
+          {/* Tailwind Fix: bg-linear-to-r use kiya gaya hai */}
+          <h1 className="text-5xl md:text-7xl font-extrabold mt-4 mb-6 tracking-tight bg-clip-text text-transparent bg-linear-to-r from-blue-600 to-indigo-600">
+            Sonia Malik SEO.
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="text-lg text-slate-600 leading-relaxed">
+            Proven strategies to dominate Google search results and grow your organic traffic.
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+
+        {/* Blog Grid */}
+        {blogs.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+            {/* TypeScript Fix: 'blog' ko 'Blog' type assign ki gai hai */}
+            {blogs.map((blog: Blog) => (
+              <BlogCard key={blog.id} blog={blog} />
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-20 border-2 border-dashed rounded-3xl border-slate-200">
+            <p className="text-slate-400">No blog posts found yet.</p>
+          </div>
+        )}
+      </div>
+    </section>
   );
 }

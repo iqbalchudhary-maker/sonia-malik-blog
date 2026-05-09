@@ -1,0 +1,39 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Blog {
+  id              String   @id @default(cuid())
+  title           String
+  slug            String   @unique
+  content         String   @db.Text
+  excerpt         String   @db.VarChar(255)
+  image           String?  // Featured Image URL
+  author          String   @default("Sonia Malik")
+
+  // --- ADVANCED SEO FIELDS ---
+  metaTitle       String?  // Specific Title for Google (if different from h1)
+  metaDescription String?  // Meta description for search snippets
+  keywords        String?  // Focus keywords (comma separated)
+  canonicalUrl    String?  // To avoid duplicate content issues
+  ogImage         String?  // Specifically for Facebook/WhatsApp sharing
+  structuredData  Json?    // Optional: Schema.org JSON-LD data
+
+  // --- CONTENT FEATURES ---
+  category        String?
+  tags            String?  // Comma separated tags for internal linking
+  readTime        Int?     // Calculated minutes to read
+  aiGenerated     Boolean  @default(false)
+  published       Boolean  @default(true) // Default true taake site pe nazar aaye
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([slug])
+  @@index([category])
+}
